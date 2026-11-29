@@ -1,0 +1,44 @@
+@page "/books/borrow"
+@inject LibraryService Library
+@inject NavigationManager Nav
+
+<h1>Borrow a Book</h1>
+
+<form method="post" @formname="borrow-book" @onsubmit="Submit">
+
+    <div class="mb-3">
+        <label class="form-label">User</label>
+        <select name="UserId" class="form-select" required>
+            <option value="">Choose a user…</option>
+            @foreach (var user in Library.GetUsers())
+            {
+                <option value="@user.Id">@user.Name</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Book</label>
+        <select name="BookId" class="form-select" required>
+            <option value="">Choose a book…</option>
+            @foreach (var book in Library.GetAvailableBooks())
+            {
+                <option value="@book.Id">@book.Title by @book.Author</option>
+            }
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Borrow</button>
+    <a class="btn btn-outline-secondary" href="/books">Cancel</a>
+</form>
+
+@code {
+    [SupplyParameterFromForm] public int UserId { get; set; }
+    [SupplyParameterFromForm] public int BookId { get; set; }
+
+    private void Submit()
+    {
+        Library.BorrowBook(UserId, BookId);
+        Nav.NavigateTo("/books/return");
+    }
+}

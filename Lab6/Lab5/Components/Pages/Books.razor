@@ -1,0 +1,56 @@
+@page "/books"
+@inject LibraryService Library
+@inject NavigationManager Nav
+
+<h1>Books</h1>
+
+<div class="mb-3">
+    <a class="btn btn-primary" href="/books/add">Add book</a>
+    <a class="btn btn-outline-secondary" href="/books/borrow">Borrow</a>
+    <a class="btn btn-outline-secondary" href="/books/return">Return</a>
+</div>
+
+<div data-list="id,title,author,isbn">
+    <input class="search form-control mb-3" type="search" placeholder="Search…" />
+
+    <form method="post" @formname="delete-book" @onsubmit="Delete">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th><button type="button" class="sort btn btn-link p-0" data-sort="id">ID</button></th>
+                    <th><button type="button" class="sort btn btn-link p-0" data-sort="title">Title</button></th>
+                    <th><button type="button" class="sort btn btn-link p-0" data-sort="author">Author</button></th>
+                    <th><button type="button" class="sort btn btn-link p-0" data-sort="isbn">ISBN</button></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody class="list">
+                @foreach (var book in Library.GetBooks())
+                {
+                    <tr>
+                        <td class="id">@book.Id</td>
+                        <td class="title">@book.Title</td>
+                        <td class="author">@book.Author</td>
+                        <td class="isbn">@book.ISBN</td>
+                        <td class="text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" href="/books/edit/@book.Id">Edit</a>
+                            <button type="submit" name="DeleteId" value="@book.Id" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Delete this book?');">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public int DeleteId { get; set; }
+
+    private void Delete()
+    {
+        Library.DeleteBook(DeleteId);
+        Nav.NavigateTo("/books");
+    }
+}

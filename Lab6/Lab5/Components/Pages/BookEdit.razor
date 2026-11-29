@@ -1,0 +1,54 @@
+@page "/books/edit/{Id:int}"
+@inject LibraryService Library
+@inject NavigationManager Nav
+
+<h1>Edit Book</h1>
+
+@if (_found)
+{
+    <form method="post" @formname="edit-book" @onsubmit="Save">
+
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input class="form-control" name="Title" value="@Title" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Author</label>
+            <input class="form-control" name="Author" value="@Author" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">ISBN</label>
+            <input class="form-control" name="ISBN" value="@ISBN" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" href="/books">Cancel</a>
+    </form>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    [SupplyParameterFromForm] public string? Title { get; set; }
+    [SupplyParameterFromForm] public string? Author { get; set; }
+    [SupplyParameterFromForm] public string? ISBN { get; set; }
+
+    private bool _found;
+
+    protected override void OnInitialized()
+    {
+        var book = Library.GetBook(Id);
+        if (book is null) return;
+
+        _found = true;
+        Title ??= book.Title;
+        Author ??= book.Author;
+        ISBN ??= book.ISBN;
+    }
+
+    private void Save()
+    {
+        Library.EditBook(Id, new Book { Title = Title ?? "", Author = Author ?? "", ISBN = ISBN ?? "" });
+        Nav.NavigateTo("/books");
+    }
+}

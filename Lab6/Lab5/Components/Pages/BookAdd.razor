@@ -1,0 +1,36 @@
+@page "/books/add"
+@inject LibraryService Library
+@inject NavigationManager Nav
+
+<h1>Add Book</h1>
+
+<form method="post" @formname="add-book" @onsubmit="Save">
+
+    <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input class="form-control" name="Title" value="@Title" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Author</label>
+        <input class="form-control" name="Author" value="@Author" required />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">ISBN</label>
+        <input class="form-control" name="ISBN" value="@ISBN" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Add</button>
+    <a class="btn btn-outline-secondary" href="/books">Cancel</a>
+</form>
+
+@code {
+    [SupplyParameterFromForm] public string? Title { get; set; }
+    [SupplyParameterFromForm] public string? Author { get; set; }
+    [SupplyParameterFromForm] public string? ISBN { get; set; }
+
+    private void Save()
+    {
+        Library.AddBook(new Book { Title = Title ?? "", Author = Author ?? "", ISBN = ISBN ?? "" });
+        Nav.NavigateTo("/books");
+    }
+}

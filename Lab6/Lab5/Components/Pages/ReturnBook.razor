@@ -1,0 +1,48 @@
+@page "/books/return"
+@inject LibraryService Library
+@inject NavigationManager Nav
+
+<h1>Return Books</h1>
+
+@{ var borrowed = Library.GetBorrowedBooks(); }
+
+@if (borrowed.Count == 0)
+{
+    <p>No books are currently borrowed.</p>
+}
+else
+{
+    <form method="post" @formname="return-books" @onsubmit="Submit">
+
+        @foreach (var (user, books) in borrowed)
+        {
+            <h5>@user.Name</h5>
+            @foreach (var book in books)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="selected" id="b-@user.Id-@book.Id" value="@($"{user.Id}:{book.Id}")" />
+                    <label class="form-check-label" for="b-@user.Id-@book.Id">@book.Title by @book.Author</label>
+                </div>
+            }
+        }
+
+        <button type="submit" class="btn btn-primary mt-3">Return selected</button>
+        <a class="btn btn-outline-secondary mt-3" href="/books">Back</a>
+    </form>
+}
+
+@code {
+    [CascadingParameter]
+    public HttpContext? HttpContext { get; set; }
+
+    private void Submit()
+    {
+        foreach (var value in HttpContext!.Request.Form["selected"])
+        {
+            var parts = value!.Split(':');
+            Library.ReturnBook(int.Parse(parts[0]), int.Parse(parts[1]));
+        }
+
+        Nav.NavigateTo("/books/return");
+    }
+}

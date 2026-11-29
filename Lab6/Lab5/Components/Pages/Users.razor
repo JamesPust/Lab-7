@@ -1,0 +1,50 @@
+@page "/users"
+@inject LibraryService Library
+@inject NavigationManager Nav
+
+<h1>Users</h1>
+
+<a class="btn btn-primary mb-3" href="/users/add">Add user</a>
+
+<div data-list="id,name,email">
+    <input class="search form-control mb-3" type="search" placeholder="Search…" />
+
+    <form method="post" @formname="delete-user" @onsubmit="Delete">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th><button type="button" class="sort btn btn-link p-0" data-sort="id">ID</button></th>
+                    <th><button type="button" class="sort btn btn-link p-0" data-sort="name">Name</button></th>
+                    <th><button type="button" class="sort btn btn-link p-0" data-sort="email">Email</button></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody class="list">
+                @foreach (var user in Library.GetUsers())
+                {
+                    <tr>
+                        <td class="id">@user.Id</td>
+                        <td class="name">@user.Name</td>
+                        <td class="email">@user.Email</td>
+                        <td class="text-nowrap">
+                            <a class="btn btn-sm btn-outline-secondary" href="/users/edit/@user.Id">Edit</a>
+                            <button type="submit" name="DeleteId" value="@user.Id" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Delete this user?');">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    public int DeleteId { get; set; }
+
+    private void Delete()
+    {
+        Library.DeleteUser(DeleteId);
+        Nav.NavigateTo("/users");
+    }
+}

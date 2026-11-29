@@ -1,0 +1,48 @@
+@page "/users/edit/{Id:int}"
+@inject LibraryService Library
+@inject NavigationManager Nav
+
+<h1>Edit User</h1>
+
+@if (_found)
+{
+    <form method="post" @formname="edit-user" @onsubmit="Save">
+
+        <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input class="form-control" name="Name" value="@Name" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input class="form-control" type="email" name="Email" value="@Email" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a class="btn btn-outline-secondary" href="/users">Cancel</a>
+    </form>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    [SupplyParameterFromForm] public string? Name { get; set; }
+    [SupplyParameterFromForm] public string? Email { get; set; }
+
+    private bool _found;
+
+    protected override void OnInitialized()
+    {
+        var user = Library.GetUser(Id);
+        if (user is null) return;
+
+        _found = true;
+        Name ??= user.Name;
+        Email ??= user.Email;
+    }
+
+    private void Save()
+    {
+        Library.EditUser(Id, new User { Name = Name ?? "", Email = Email ?? "" });
+        Nav.NavigateTo("/users");
+    }
+}
