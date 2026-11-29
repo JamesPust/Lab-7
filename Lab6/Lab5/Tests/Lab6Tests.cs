@@ -72,7 +72,7 @@ public class Lab6Tests
     {
         using var lib = TestLibrary.WithSampleData();
         lib.Service.ReadUsers();
-        var books = lib.Service.GetUsers();
+        var users = lib.Service.GetUsers();
 
         Assert.Equal(2, users.Count);
         Assert.Equal("Ann", users[0].Name);
