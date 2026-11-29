@@ -28,4 +28,4 @@ jobs:
         run: dotnet build Lab6/Lab5.sln --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test lab6/Lab5.sln --configuration Release --no-build --verbosity normal
+        run: dotnet test Lab6/Lab5.sln --configuration Release --no-build --verbosity normal
