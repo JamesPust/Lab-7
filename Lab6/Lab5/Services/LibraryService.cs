@@ -77,7 +77,11 @@ internal class LibraryService
         lock (_lock)
         {
             if (_books.RemoveAll(b => b.Id == id) == 0) return;
-            foreach (var list in _borrowedBooks.Values) list.RemoveAll(b => b.Id == id);
+            foreach (var user in _borrowedBooks.Keys.ToList())
+            {
+                _borrowedBooks[user].RemoveAll(b => b.Id == id);
+                if (_borrowedBooks[user].Count == 0) _borrowedBooks.Remove(user);
+            }
             WriteBooks();
         }
     }
